@@ -3,7 +3,7 @@ from groq import Groq
 import os
 
 # Get API key from environment variable
-api_key = os.getenv("GROQ_API_KEY")
+api_key = st.secrets["GROQ_API_KEY"]
 
 if not api_key:
     st.error("API key not found. Please set GROQ_API_KEY.")
