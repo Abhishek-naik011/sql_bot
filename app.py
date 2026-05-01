@@ -1,15 +1,14 @@
 import streamlit as st
 from groq import Groq
-import os
 
-# Get API key from environment variable
-api_key = st.secrets["GROQ_API_KEY"]
-
-if not api_key:
-    st.error("API key not found. Please set GROQ_API_KEY.")
+# Get API key safely from Streamlit secrets
+try:
+    api_key = st.secrets["GROQ_API_KEY"]
+except:
+    st.error("API key not found. Please add GROQ_API_KEY in Streamlit Secrets.")
     st.stop()
 
-# Correct initialization
+# Initialize client
 client = Groq(api_key=api_key)
 
 st.title("💾 SQL Bot (AI Powered)")
@@ -22,8 +21,9 @@ if "messages" not in st.session_state:
 user_input = st.text_input("Ask your database question:")
 
 if st.button("Generate SQL"):
-    if user_input.strip() != "":
+    if user_input.strip():
 
+        # Store user message
         st.session_state.messages.append({
             "role": "user",
             "content": user_input
@@ -35,22 +35,24 @@ if st.button("Generate SQL"):
                 messages=[
                     {
                         "role": "system",
-                        "content": "Convert user input into ONLY SQL query. No explanation."
+                        "content": "You are a SQL expert. Return ONLY SQL query. No explanation, no text."
                     }
                 ] + st.session_state.messages
             )
 
             reply = response.choices[0].message.content.strip()
 
+            # Store response
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": reply
             })
 
+            # Display output
             st.code(reply, language="sql")
 
         except Exception as e:
-            st.error(f"Error: {str(e)}")
+            st.error(f"Error: {e}")
 
     else:
         st.warning("Please enter a question")
